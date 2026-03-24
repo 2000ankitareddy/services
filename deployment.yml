@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ankitas-website-deployment
+  labels:
+    app: ankitas-website
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ankitas-website
+  template:
+    metadata:
+      labels:
+        app: ankitas-website
+    spec:
+      containers:
+      - name: ankitas-website-container
+        image: ankitanallamilli/ankita-website-img:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ankitas-clusterip-service
+  labels:
+    app: ankitas-website
+spec:
+  selector:
+    app: ankitas-website
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ankitas-nodeport-service
+  labels:
+    app: ankitas-website
+spec:
+  selector:
+    app: ankitas-website
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+    nodePort: 30009
+  type: NodePort
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ankitas-loadbalancer-service
+  labels:
+    app: ankitas-website
+spec:
+  selector:
+    app: ankitas-website
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
